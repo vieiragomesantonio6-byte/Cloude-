@@ -27,8 +27,8 @@ Projeto Poderoso Chefinho: assistente pessoal autônomo, com foco em custo zero 
 
 - Modelo local padrão: qwen2.5:3b via Ollama (gratuito, local, bom em português, leve). Já instalado no DESKTOP-IFVJ28E (verificado com `ollama list`). Nenhuma instalação nova foi feita.
 - NB03: comando `ollama` não encontrado no PATH (verificado). Revisar antes de usar lá.
-- DESKTOP-R3MRNOI: `ollama list` não retornou saída na primeira tentativa. Não verificado.
-- Voz: Piper pt_BR-faber-medium (baixada, não testada ainda). Fonte: Hugging Face.
+- DESKTOP-R3MRNOI: Ollama instalado, sem modelos. Download do qwen2.5:3b travou em 'pulling manifest'. Checagem de conexão sem resposta. Pendente.
+- Voz: Piper pt_BR-faber-medium. Instalada no NB03 (piper-tts 1.9.2, Python 3.12, modelo em D:\Chefinho\voz). Síntese gerou D:\Chefinho\voz\teste.wav (235 KB); qualidade ainda não ouvida.
 
 ## Próximos passos
 
