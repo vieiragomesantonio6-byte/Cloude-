@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poderoso Chefinho — Fluxo de IAs</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .stage { position: relative; width: 100%; min-height: 100vh; overflow: hidden;
+    background: radial-gradient(ellipse 75% 65% at 50% 50%, #3a0066 0%, #12002b 45%, #000 100%); }
+  .stars { position: absolute; inset: 0; opacity: .85;
+    background-image: radial-gradient(1.5px 1.5px at 40px 60px, #fff, transparent), radial-gradient(1.5px 1.5px at 180px 130px, #00f0ff, transparent), radial-gradient(2px 2px at 300px 40px, #fff, transparent), radial-gradient(1.5px 1.5px at 110px 220px, #ff2d95, transparent), radial-gradient(1.5px 1.5px at 250px 260px, #ffe600, transparent);
+    background-size: 340px 300px; animation: twinkle 2.4s ease-in-out infinite alternate; }
+  header { position: relative; z-index: 5; text-align: center; padding-top: 24px; }
+  header .kicker { font-size: 14px; letter-spacing: 7px; color: #00f0ff; text-shadow: 0 0 12px #00f0ff; }
+  header h1 { margin: 6px 0 0; font-size: clamp(22px, 3.4vw, 34px); font-weight: 900; text-shadow: 0 0 22px #ff2d95; }
+  header p { margin: 6px 0 0; font-size: 14px; color: #ffe6ff; }
+
+  .map { position: relative; width: 1280px; height: 700px; margin: 0 auto; transform-origin: top center; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .flow { stroke-dasharray: 8 14; animation: flow .9s linear infinite; }
+  .pt { }
+  .core { position: absolute; left: 520px; top: 230px; width: 240px; height: 240px; }
+  .core .glow { position: absolute; inset: -50px; border-radius: 50%; background: radial-gradient(circle, #ff2d95aa 18%, #7b2dff66 42%, transparent 68%); animation: pulse 2.8s ease-in-out infinite; }
+  .core .disk { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #ff2d95, #7b2dff, #00f0ff, #b6ff00, #ffe600, #ff6a00, #ff2d95);
+    -webkit-mask: radial-gradient(circle, transparent 48%, #000 52%, #000 72%, transparent 76%); mask: radial-gradient(circle, transparent 48%, #000 52%, #000 72%, transparent 76%); animation: spin 10s linear infinite; }
+  .core .disk2 { position: absolute; inset: 22px; border-radius: 50%; background: conic-gradient(from 90deg, #00f0ff, transparent 30%, #d400ff, transparent 70%, #00f0ff);
+    -webkit-mask: radial-gradient(circle, transparent 60%, #000 64%, #000 74%, transparent 78%); mask: radial-gradient(circle, transparent 60%, #000 64%, #000 74%, transparent 78%); animation: spinRev 18s linear infinite; }
+  .core .horizon { position: absolute; left: 45px; top: 45px; width: 150px; height: 150px; border-radius: 50%; background: #000; box-shadow: 0 0 34px 8px #000, inset 0 0 30px #ff2d95; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .core .horizon .n { font-size: 11px; letter-spacing: 3px; color: #ff8cd6; }
+  .core .horizon .t { font-size: 22px; font-weight: 900; margin-top: 3px; }
+  .core .horizon .s { font-size: 10px; color: #f2d9ff; margin-top: 4px; line-height: 1.35; }
+
+  .node { position: absolute; width: 230px; height: 96px; border-radius: 16px; padding: 10px 12px; border: 2px solid var(--c); background: var(--bg); box-shadow: 0 0 30px var(--c), inset 0 0 22px color-mix(in srgb, var(--c) 27%, transparent); }
+  .node h3 { margin: 0; font-size: 17px; font-weight: 900; color: var(--c); }
+  .node .r { font-size: 12px; color: var(--sub); }
+  .node .f { font-size: 11px; color: var(--sub2); margin-top: 6px; line-height: 1.4; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 13px; color: #e3d4ff; }
+
+  @keyframes flow { to { stroke-dashoffset: -44; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spinRev { to { transform: rotate(-360deg); } }
+  @keyframes pulse { 0%,100% { opacity: .85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+  @keyframes twinkle { from { opacity: .3; } to { opacity: 1; } }
+  @keyframes carry { 0% { opacity: 0; } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+
+  @media (max-width: 1320px) { .map { transform: scale(.8); height: 560px; } }
+  @media (max-width: 1100px) { .map { transform: scale(.6); height: 420px; } }
+  @media (max-width: 760px) { .map { transform: scale(.42); height: 300px; } }
+  @media (prefers-reduced-motion: reduce) { .flow, .core .disk, .core .disk2, .core .glow, .stars { animation: none; } .pt { display: none; } }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="stars"></div>
+  <header>
+    <div class="kicker">PODEROSO CHEFINHO</div>
+    <h1>Fluxo de informações entre IAs</h1>
+    <p>Planejado · nenhuma conexão ativa · rosa = envio · branco = retorno</p>
+  </header>
+
+  <div class="map">
+    <svg viewBox="0 0 1280 700" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <filter id="g" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <!-- Coordenadas: centro do núcleo (640, 350); nós à esquerda x=290 e à direita x=990 -->
+      <path class="flow" d="M290 100 C420 100 480 250 560 305" fill="none" stroke="#ffe600" stroke-width="3.5" filter="url(#g)"/>
+      <path class="flow" d="M290 300 C420 300 480 340 545 350" fill="none" stroke="#d400ff" stroke-width="3.5" filter="url(#g)"/>
+      <path class="flow" d="M290 500 C420 500 480 430 560 395" fill="none" stroke="#00f0ff" stroke-width="3.5" filter="url(#g)"/>
+      <path class="flow" d="M728 305 C810 240 860 100 990 60" fill="none" stroke="#ff6a00" stroke-width="3.5" filter="url(#g)"/>
+      <path class="flow" d="M732 320 C820 290 880 250 990 230" fill="none" stroke="#00ff9c" stroke-width="3.5" filter="url(#g)"/>
+      <path class="flow" d="M732 380 C820 400 880 390 990 400" fill="none" stroke="#2d7dff" stroke-width="3.5" filter="url(#g)"/>
+      <path class="flow" d="M728 395 C810 450 860 520 990 570" fill="none" stroke="#ff1f7a" stroke-width="3.5" filter="url(#g)"/>
+
+      <circle class="pt" r="6" fill="#ffe600"><animateMotion dur="3.2s" repeatCount="indefinite" path="M290 100 C420 100 480 250 560 305"/></circle>
+      <circle class="pt" r="6" fill="#fff"><animateMotion dur="3.2s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M290 100 C420 100 480 250 560 305"/></circle>
+      <circle class="pt" r="6" fill="#d400ff"><animateMotion dur="2.6s" repeatCount="indefinite" path="M290 300 C420 300 480 340 545 350"/></circle>
+      <circle class="pt" r="6" fill="#fff"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M290 300 C420 300 480 340 545 350"/></circle>
+      <circle class="pt" r="6" fill="#00f0ff"><animateMotion dur="3.6s" repeatCount="indefinite" path="M290 500 C420 500 480 430 560 395"/></circle>
+      <circle class="pt" r="6" fill="#fff"><animateMotion dur="3.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M290 500 C420 500 480 430 560 395"/></circle>
+      <circle class="pt" r="6" fill="#ff6a00"><animateMotion dur="3.0s" repeatCount="indefinite" path="M728 305 C810 240 860 100 990 60"/></circle>
+      <circle class="pt" r="6" fill="#fff"><animateMotion dur="3.0s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M728 305 C810 240 860 100 990 60"/></circle>
+      <circle class="pt" r="6" fill="#00ff9c"><animateMotion dur="2.8s" repeatCount="indefinite" path="M732 320 C820 290 880 250 990 230"/></circle>
+      <circle class="pt" r="6" fill="#2d7dff"><animateMotion dur="3.4s" repeatCount="indefinite" path="M732 380 C820 400 880 390 990 400"/></circle>
+      <circle class="pt" r="6" fill="#fff"><animateMotion dur="3.4s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M732 380 C820 400 880 390 990 400"/></circle>
+      <circle class="pt" r="6" fill="#ff1f7a"><animateMotion dur="3.8s" repeatCount="indefinite" path="M728 395 C810 450 860 520 990 570"/></circle>
+      <circle class="pt" r="6" fill="#fff"><animateMotion dur="3.8s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear" path="M728 395 C810 450 860 520 990 570"/></circle>
+    </svg>
+
+    <div class="core">
+      <div class="glow"></div>
+      <div class="disk"></div>
+      <div class="disk2"></div>
+      <div class="horizon"><div class="n">NÚCLEO</div><div class="t">Chefinho</div><div class="s">orquestra · roteia<br>consolida</div></div>
+    </div>
+
+    <!-- Esquerda: Ollama, DeepSeek, GitHub -->
+    <div class="node" style="left:60px; top:52px; --c:#ffe600; --bg:#1a1400; --sub:#fff7b3; --sub2:#fff3c4">
+      <h3>Ollama</h3><div class="r">Local · gratuito</div><div class="f">Recebe: pedidos e prompts<br>Envia: respostas offline</div></div>
+    <div class="node" style="left:60px; top:252px; --c:#d400ff; --bg:#18002b; --sub:#f3d6ff; --sub2:#ecc8ff">
+      <h3 style="color:#e877ff">DeepSeek</h3><div class="r">Código e análise</div><div class="f">Recebe: trechos de código<br>Envia: análises técnicas</div></div>
+    <div class="node" style="left:60px; top:452px; --c:#00f0ff; --bg:#001a1f; --sub:#ccfbff; --sub2:#c0f6ff">
+      <h3>GitHub</h3><div class="r">Código e versões</div><div class="f">Recebe: arquivos do projeto<br>Envia: commits e histórico</div></div>
+
+    <!-- Direita: Claude, ChatGPT, Gemini, n8n -->
+    <div class="node" style="left:990px; top:12px; --c:#ff6a00; --bg:#1f0c00; --sub:#ffe1cc; --sub2:#ffd9bf">
+      <h3 style="color:#ff8c3d">Claude</h3><div class="r">Raciocínio e redação</div><div class="f">Recebe: contexto e tarefas<br>Envia: textos e planos</div></div>
+    <div class="node" style="left:990px; top:182px; --c:#00ff9c; --bg:#001f14; --sub:#ccffe8; --sub2:#bff5d9">
+      <h3>ChatGPT</h3><div class="r">Uso restrito e genérico</div><div class="f">Sem dados do projeto<br>Não recebe da automação</div></div>
+    <div class="node" style="left:990px; top:352px; --c:#2d7dff; --bg:#00102e; --sub:#d4e5ff; --sub2:#c4d9ff">
+      <h3 style="color:#5ea3ff">Gemini</h3><div class="r">Pesquisa e multimídia</div><div class="f">Recebe: perguntas de pesquisa<br>Envia: resumos com fontes</div></div>
+    <div class="node" style="left:990px; top:522px; --c:#ff1f7a; --bg:#2a0010; --sub:#ffd6e6; --sub2:#ffc4da">
+      <h3 style="color:#ff4f96">n8n</h3><div class="r">Automações</div><div class="f">Recebe: gatilhos de eventos<br>Envia: dados processados</div></div>
+
+    <div class="foot">Custo zero como regra · modelos locais como base · nenhuma mensagem externa sem autorização</div>
+  </div>
+</div>
+</body>
+</html>
