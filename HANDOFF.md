@@ -25,7 +25,9 @@ Projeto Poderoso Chefinho: assistente pessoal autônomo, com foco em custo zero 
 - Nenhuma mensagem externa é enviada sem autorização ou regra previamente estabelecida.
 - Nenhum dado pessoal ou institucional sensível deve ser colocado neste repositório enquanto ele estiver público.
 
-- Modelo local padrão: qwen2.5:3b via Ollama (gratuito, local, bom em português, leve). Escolhido pela IA por delegação do usuário.
+- Modelo local padrão: qwen2.5:3b via Ollama (gratuito, local, bom em português, leve). Já instalado no DESKTOP-IFVJ28E (verificado com `ollama list`). Nenhuma instalação nova foi feita.
+- NB03: comando `ollama` não encontrado no PATH (verificado). Revisar antes de usar lá.
+- DESKTOP-R3MRNOI: `ollama list` não retornou saída na primeira tentativa. Não verificado.
 - Voz: Piper pt_BR-faber-medium (baixada, não testada ainda). Fonte: Hugging Face.
 
 ## Próximos passos
