@@ -25,6 +25,9 @@ Projeto Poderoso Chefinho: assistente pessoal autônomo, com foco em custo zero 
 - Nenhuma mensagem externa é enviada sem autorização ou regra previamente estabelecida.
 - Nenhum dado pessoal ou institucional sensível deve ser colocado neste repositório enquanto ele estiver público.
 
+- Modelo local padrão: qwen2.5:3b via Ollama (gratuito, local, bom em português, leve). Escolhido pela IA por delegação do usuário.
+- Voz: Piper pt_BR-faber-medium (baixada, não testada ainda). Fonte: Hugging Face.
+
 ## Próximos passos
 
 1. Tornar o repositório privado (ação manual do dono no GitHub).
