@@ -7,7 +7,7 @@ das outras e um juiz consolida. Os dados de equipe e atendimentos ficam só nest
   python painel.py --pergunta "texto"   roda uma vez no terminal
 """
 import datetime as dt
-import json, os, re, shutil, subprocess, sys, threading, time, unicodedata, urllib.request
+import glob, json, os, re, shutil, subprocess, sys, threading, time, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -61,6 +61,8 @@ def executavel(nome):
               os.path.join(local, "Microsoft", "WinGet", "Links", nome + ".exe")):
         if os.path.exists(c):
             return c
+    for c in glob.glob(os.path.join(local, "Microsoft", "WinGet", "Packages", "*", nome + ".exe")):
+        return c
     return None
 
 
@@ -119,7 +121,7 @@ def perguntar(i, texto, fase):
     elif tipo == "claude":
         ok, t = cli(i, ["claude", "-p", "--tools", "", "--strict-mcp-config"], texto, 300)
     elif tipo == "agy":
-        ok, t = cli(i, ["agy", "-p", texto[:6000]], "", 150)
+        ok, t = cli(i, ["agy", "-p", texto[:6000]], "", 90)
     else:
         with TRAVA_OL:
             precisa = 1.3 if "1b" in modelo else 2.4
@@ -256,7 +258,7 @@ def categoria(txt):
 
 def ler_equipe(caminho):
     import pypdf
-    texto = " ".join((p.extract_text() or "") for p in pypdf.PdfReader(caminho).pages)
+    texto = " ".join((p.extract_text() or "").split("CATEGORIA NO CNES", 1)[-1] for p in pypdf.PdfReader(caminho).pages)
     return interpretar_equipe(texto)
 
 
