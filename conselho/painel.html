@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel Poderoso Chefinho</title>
+<style>
+:root{--bg:#070b18;--card:#101830;--line:#223056;--tx:#e8eefc;--mut:#8d9bc2;--ok:#2fd27a;--run:#ffc43d;--err:#ff5c6c;--off:#56607e;--az:#4cc9f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,Arial,sans-serif;padding:14px;max-width:1100px;margin:auto}
+h1{font-size:20px;margin:4px 0}h2{font-size:15px;margin:0 0 10px}.mut{color:var(--mut);font-size:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px}
+svg{width:100%;height:auto;display:block}
+form{display:flex;gap:8px;flex-wrap:wrap}input{flex:1;min-width:200px;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:10px}
+button{background:var(--az);border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer}
+pre{white-space:pre-wrap;word-wrap:break-word;margin:10px 0 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;font-size:12.5px}
+.heat td,.heat th{text-align:center;padding:4px 0;min-width:30px;font-size:11px;border:1px solid var(--bg)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.flow{display:flex;flex-direction:column;align-items:center;gap:4px}
+.step{border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%;text-align:center}
+.step.on{border-color:var(--run);box-shadow:0 0 14px #ffc43d66}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:20px;padding:2px 9px;margin:3px;font-size:12px}
+details{margin-top:8px}summary{cursor:pointer;font-weight:700}
+.bar{height:6px;background:var(--az);border-radius:3px}
+</style>
+</head>
+<body>
+<h1>Painel Poderoso Chefinho · PA ACI Ferreira de Oliveira</h1>
+<div class="mut" id="modo"></div>
+
+<section><h2>Perguntar ao conselho de IAs</h2>
+<form id="f"><input id="q" placeholder="Assunto (sem dados de paciente)" autocomplete="off"><button>Enviar</button></form>
+<pre id="final" class="mut"></pre></section>
+
+<section><h2>Sinapse</h2><svg id="rede" viewBox="0 0 800 620"></svg>
+<div class="mut">Verde: respondeu · Amarelo: trabalhando · Vermelho: falhou · Cinza: não conectado · Pulsos: troca de mensagens</div></section>
+
+<section><h2>Fluxograma: quem faz o quê agora</h2><div class="flow" id="fluxo"></div>
+<div class="wrap"><table id="quadro"></table></div></section>
+
+<section><h2>Mapa de calor: horários de pico</h2><div class="mut" id="per"></div>
+<div class="wrap"><table class="heat" id="calor"></table></div><div id="picos"></div></section>
+
+<section><h2>Classificação da equipe com acesso ao Celk</h2>
+<div class="mut">Médicos ordenados por volume de atendimentos no período. Volume não mede qualidade nem desempenho individual: depende de escala, turno e complexidade.</div>
+<div id="equipe"></div></section>
+
+<script>
+const D=/*DADOS*/null, FIXO=/*FIXO*/null;
+const $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
+const COR={ok:"#2fd27a",trabalhando:"#ffc43d",falhou:"#ff5c6c",indisponivel:"#56607e",ocioso:"#4cc9f0"};
+const ROT={ok:"respondeu",trabalhando:"trabalhando",falhou:"falhou",indisponivel:"não conectado",ocioso:"pronto"};
+function el(t,a={},txt){const e=t.startsWith("s:")?document.createElementNS(NS,t.slice(2)):document.createElement(t);
+ for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+const pos={},nos={},vistos=new Set();let pulsos;
+function rede(ag){const s=$("#rede");s.textContent="";const c={x:400,y:310};
+ const lista=[...ag];lista.forEach((a,i)=>{const t=-Math.PI/2+i*2*Math.PI/lista.length;pos[a.id]={x:c.x+300*Math.cos(t),y:c.y+245*Math.sin(t)}});
+ pos.usuario=c;
+ const ids=["usuario",...lista.map(a=>a.id)];
+ ids.forEach((a,i)=>ids.slice(i+1).forEach(b=>{const p=pos[a],q=pos[b],mx=(p.x+q.x)/2+(q.y-p.y)*.08,my=(p.y+q.y)/2-(q.x-p.x)*.08;
+  s.append(el("s:path",{d:`M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}`,fill:"none",stroke:"#4cc9f0","stroke-opacity":".14"}))}));
+ pulsos=el("s:g");s.append(pulsos);
+ [{id:"usuario",nome:"Você",de:""},...lista].forEach(a=>{const p=pos[a.id],g=el("s:g");
+  const h=el("s:circle",{cx:p.x,cy:p.y,r:34,fill:"#4cc9f0","fill-opacity":".12"}),n=el("s:circle",{cx:p.x,cy:p.y,r:22,fill:"#101830",stroke:"#4cc9f0","stroke-width":3});
+  g.append(h,n,el("s:text",{x:p.x,y:p.y+42,fill:"#e8eefc","text-anchor":"middle","font-size":14},a.nome),
+   el("s:text",{x:p.x,y:p.y+57,fill:"#8d9bc2","text-anchor":"middle","font-size":11},a.de));
+  s.append(g);nos[a.id]={h,n}})}
+function pulso(de,para){const p=pos[de],q=pos[para];if(!p||!q)return;const c=el("s:circle",{r:5,fill:"#fff"});
+ const mx=(p.x+q.x)/2+(q.y-p.y)*.08,my=(p.y+q.y)/2-(q.x-p.x)*.08;
+ const m=el("s:animateMotion",{dur:"1.4s",path:`M${p.x} ${p.y} Q${mx} ${my} ${q.x} ${q.y}`,fill:"freeze",begin:"indefinite"});
+ c.append(m);pulsos.append(c);m.beginElement();setTimeout(()=>c.remove(),1500)}
+function fluxo(ag,r){const por=id=>ag.find(a=>a.id===id)||{};const vozes=ag.filter(a=>/Análise/.test(a.funcao));
+ const passos=[["1. Divide o assunto",["deepseek"],"1."],["2. Cada IA analisa sua parte",vozes.map(a=>a.id),"2."],
+  ["3. Trocam respostas e refinam",vozes.map(a=>a.id),"3."],["4. Juiz decide (reserva: DeepSeek)",["claude"],"4."]];
+ const f=$("#fluxo");f.textContent="";
+ passos.forEach((p,i)=>{const d=el("div",{class:"step"+(r.ativa&&r.fase.startsWith(p[2])?" on":"")});d.append(el("b",{},p[0]),el("br"));
+  p[1].forEach(id=>{const a=por(id),ch=el("span",{class:"chip"});ch.append(el("span",{class:"dot",style:"background:"+COR[a.estado]}),a.nome||id);d.append(ch)});
+  f.append(d);if(i<3)f.append(el("div",{class:"mut"},"▼"))});
+ const t=$("#quadro");t.textContent="";const h=el("tr");["IA","Função","Situação","Detalhe"].forEach(x=>h.append(el("th",{},x)));t.append(h);
+ ag.forEach(a=>{const tr=el("tr"),td=el("td");td.append(el("span",{class:"dot",style:"background:"+COR[a.estado]}),ROT[a.estado]);
+  tr.append(el("td",{},a.nome),el("td",{},a.funcao),td,el("td",{class:"mut"},a.detalhe));t.append(tr)})}
+let montado=false;
+function aplicar(s){if(!montado){rede(s.agentes);montado=true;s.eventos.forEach(e=>vistos.add(e.t+e.de+e.para))}
+ s.agentes.forEach(a=>{const n=nos[a.id];if(!n)return;n.n.setAttribute("stroke",COR[a.estado]);n.h.setAttribute("fill",COR[a.estado]);
+  n.h.innerHTML=a.estado==="trabalhando"?'<animate attributeName="r" values="26;44;26" dur="1.2s" repeatCount="indefinite"/>':""});
+ s.eventos.filter(e=>!vistos.has(e.t+e.de+e.para)).forEach((e,i)=>{vistos.add(e.t+e.de+e.para);setTimeout(()=>pulso(e.de,e.para),i*120)});
+ fluxo(s.agentes,s.rodada);$("#final").textContent=s.rodada.ativa?"Em andamento: "+s.rodada.fase:s.rodada.final}
+async function ciclo(){try{aplicar(await(await fetch("/status")).json());$("#modo").textContent="Ao vivo neste computador"}
+ catch(e){$("#modo").textContent="Painel desconectado"}setTimeout(ciclo,1500)}
+$("#f").onsubmit=async e=>{e.preventDefault();if(FIXO){$("#final").textContent="Cópia de consulta: envie pelo painel aberto no PC.";return}
+ const r=await fetch("/perguntar",{method:"POST",headers:{"X-Painel":"1","Content-Type":"application/json"},body:JSON.stringify({texto:$("#q").value})});
+ const j=await r.json();if(j.erro)$("#final").textContent=j.erro};
+function calor(){if(!D){$("#per").textContent="Sem dados carregados.";return}
+ $("#per").textContent=`Média de atendimentos por hora, ${D.inicio} a ${D.fim} (${D.dias} dias, ${D.total} atendimentos). Fonte: Relação de Atendimentos do Celk.`;
+ const dias=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"],max=Math.max(...D.mapa.flat()),t=$("#calor"),h=el("tr");h.append(el("th",{},"Dia"));
+ for(let i=0;i<24;i++)h.append(el("th",{},i+"h"));t.append(h);
+ D.mapa.forEach((l,d)=>{const tr=el("tr");tr.append(el("th",{},dias[d]));l.forEach(v=>{const k=v/max;
+  tr.append(el("td",{style:`background:hsl(${210-210*k} 85% ${16+34*k}%)`},v?Math.round(v):""))});t.append(tr)});
+ const top=D.horas.map((v,i)=>[v/D.dias,i]).sort((a,b)=>b[0]-a[0]).slice(0,5);
+ $("#picos").append(el("p",{},"Picos (média diária): "+top.map(([v,i])=>`${i}h: ${v.toFixed(1)}`).join(" · ")))}
+function equipe(){if(!D)return;const g={};D.pessoas.forEach(p=>(g[p.cat]??=[]).push(p));
+ ["Médicos","Enfermeiros","Técnicos de enfermagem","Técnicos de radiologia","Recepção","Outros"].filter(c=>g[c]).forEach(cat=>{
+  const med=cat==="Médicos",l=med?g[cat]:g[cat].slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+  const det=el("details",med?{open:""}:{}),t=el("table"),max=Math.max(1,...l.map(p=>p.atend));
+  det.append(el("summary",{},`${cat} (${l.length})`));
+  if(med){const com=l.filter(p=>p.atend);const h=el("tr");["#","Nome","Atend.","%",""].forEach(x=>h.append(el("th",{},x)));t.append(h);
+   com.forEach((p,i)=>{const tr=el("tr"),b=el("td",{style:"width:28%"});b.append(el("div",{class:"bar",style:`width:${100*p.atend/max}%`}));
+    tr.append(el("td",{},i+1),el("td",{},p.nome+(p.obs?" ("+p.obs+")":"")),el("td",{},p.atend),el("td",{},(100*p.atend/D.total).toFixed(1)),b);t.append(tr)});
+   det.append(t,el("div",{class:"mut"},"Sem atendimento no período: "+l.filter(p=>!p.atend).map(p=>p.nome).sort().join("; ")))}
+  else{det.append(el("div",{class:"mut"},"A exportação não traz produção individual desta categoria; lista em ordem alfabética."));
+   l.forEach(p=>{const tr=el("tr");tr.append(el("td",{},p.nome));t.append(tr)});det.append(t)}
+  $("#equipe").append(det)})}
+calor();equipe();
+if(FIXO){aplicar(FIXO);$("#modo").textContent="Cópia de consulta: situação das IAs no momento da geração"}else ciclo();
+</script>
+</body>
+</html>

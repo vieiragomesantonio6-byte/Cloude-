@@ -1,0 +1,7 @@
+config.json
+dados.json
+resultados/
+ocdata/
+vazio/
+__pycache__/
+*.log
